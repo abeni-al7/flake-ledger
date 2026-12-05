@@ -4,7 +4,8 @@ import { coverage, occurrences, runDays } from "@/lib/db";
 import { ago, fmtHours, fmtMin, plural } from "@/lib/format";
 import { dayColumns, signatureRows, testRows, totals } from "@/lib/ledger";
 
-export const revalidate = 300;
+// Rendered on request: the data changes every hour and the build never touches the database.
+export const dynamic = "force-dynamic";
 
 const FRAMEWORKS = ["cypress", "jest", "clojure", "playwright"] as const;
 const FW_LABEL: Record<string, string> = { cypress: "Cypress", jest: "Jest", clojure: "Clojure", playwright: "Playwright" };

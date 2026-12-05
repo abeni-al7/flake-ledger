@@ -36,7 +36,7 @@ fixed by a new commit instead of a re-run, and matrix jobs that share one name i
 ```
 GitHub Actions (hourly, this repo)          Neon Postgres                     Vercel
   ingest/ (Python)  ── ledger_writer ──▶  runs, jobs, flakes,  ◀── ledger_reader ──  Next.js dashboard
-  httpx + psycopg       (read_write)      flake_tests, ingest_log    (SELECT only)    server components, ISR 5 min
+  httpx + psycopg       (read_write)      flake_tests, ingest_log    (SELECT only)    server components, rendered on request
 ```
 
 - **Cheap on the API.** Every completed run costs a share of one list call. Jobs are fetched only for runs that were

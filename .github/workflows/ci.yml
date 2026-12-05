@@ -46,5 +46,5 @@ jobs:
       - name: Build
         run: npm run build
         env:
-          # The build does not query the database; pages render on request and revalidate every 5 minutes.
+          # Pages render on request (force-dynamic), so the build never connects to this placeholder.
           DATABASE_URL: postgresql://build:build@localhost/build

@@ -3,7 +3,8 @@ import { coverage, occurrences } from "@/lib/db";
 import { ago, plural } from "@/lib/format";
 import { dayColumns, signatureRows } from "@/lib/ledger";
 
-export const revalidate = 300;
+// Rendered on request: the data changes every hour and the build never touches the database.
+export const dynamic = "force-dynamic";
 export const metadata = { title: "Error signatures" };
 
 export default async function Errors() {

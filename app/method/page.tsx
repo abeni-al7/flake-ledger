@@ -1,7 +1,8 @@
 import { coverage, recentIngests } from "@/lib/db";
 import { ago, when } from "@/lib/format";
 
-export const revalidate = 300;
+// Rendered on request: the data changes every hour and the build never touches the database.
+export const dynamic = "force-dynamic";
 export const metadata = { title: "Method and limits" };
 
 export default async function Method() {

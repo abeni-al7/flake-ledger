@@ -3,7 +3,8 @@ import { coverage, occurrences } from "@/lib/db";
 import { fmtMin } from "@/lib/format";
 import { dayColumns, jobRows } from "@/lib/ledger";
 
-export const revalidate = 300;
+// Rendered on request: the data changes every hour and the build never touches the database.
+export const dynamic = "force-dynamic";
 export const metadata = { title: "Flaky jobs" };
 
 export default async function Jobs() {
