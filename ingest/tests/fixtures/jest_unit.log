@@ -1,0 +1,17 @@
+2026-12-04T21:22:19.9715278Z PASS core enterprise/frontend/src/metabase-enterprise/feature_level_permissions/permission-management/transforms-permission.unit.spec.ts
+2026-12-04T21:22:21.8114873Z PASS core frontend/src/metabase/metadata/components/SemanticTypePicker/SemanticTypePicker.unit.spec.tsx (6.787 s)
+2026-12-04T21:22:23.4635203Z FAIL core frontend/src/metabase/admin/settings/components/SettingsPages/GeneralSettingsPage.unit.spec.tsx (5.85 s)
+2026-12-04T21:22:23.4654589Z   ● GeneralSettingsPage › should render a GeneralSettingsPage
+2026-12-04T21:22:23.4696694Z 
+2026-12-04T21:22:23.4796846Z     TestingLibraryElementError: Unable to find an element with the text: Redirect to HTTPS. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+2026-12-04T21:22:23.4823191Z 
+2026-12-04T21:22:23.4853900Z     Ignored nodes: comments, script, style
+2026-12-04T21:22:23.4894946Z     [36m<body>[39m
+2026-12-04T21:22:23.4895979Z       [36m<div>[39m
+2026-12-04T21:22:23.4896590Z         [36m<div[39m
+2026-12-04T21:22:23.4897272Z           [33mclass[39m=[32m""[39m
+2026-12-04T21:22:23.4898152Z           [33mstyle[39m=[32m"position: absolute;"[39m
+2026-12-04T21:22:23.4898895Z         [36m>[39m
+2026-12-04T21:22:23.4899472Z           [36m<ul[39m
+2026-12-04T21:22:23.4900277Z             [33maria-label[39m=[32m"undo-list"[39m
+2026-12-04T21:22:23.4901862Z             [33mclass[39m=[32m"m_6d731127 mb-mantine-Stack-root"[39m

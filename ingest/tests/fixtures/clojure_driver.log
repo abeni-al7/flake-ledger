@@ -1,0 +1,22 @@
+2026-12-05T00:25:13.4913388Z WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+2026-12-05T00:26:08.6260530Z 
+2026-12-05T00:26:08.6264753Z [31mFAIL[m in [37mmetabase-enterprise.database-routing.e2e-test/[34mdb-routing-e2e-test[m ([3me2e_test.clj:482[m)
+2026-12-05T00:26:08.6265850Z 
+2026-12-05T00:26:08.6266215Z [36m:postgres[0m
+2026-12-05T00:26:08.6266764Z  
+2026-12-05T00:26:08.6267418Z With premium token features = #{"database-routing"} [35m
+2026-12-05T00:26:08.6268108Z using inline dataset
+2026-12-05T00:26:08.6268627Z [0m 
+2026-12-05T00:26:08.6269379Z with temporary :model/Database
+2026-12-05T00:26:08.6269926Z  
+2026-12-05T00:26:08.6270376Z with temporary :model/DatabaseRouter
+2026-12-05T00:26:08.6270956Z  sync task can see database
+2026-12-05T00:26:08.6747237Z expected: [1;31m{[0m[1;33m:total-tables[0m [34m#<[0m[1;34mFn[0m[34m@[0m8df2d4f clojure.core/pos_int_QMARK_[34m>[0m,
+2026-12-05T00:26:08.6748356Z            [1;33m:updated-tables[0m [36m0[0m[1;31m}[0m
+2026-12-05T00:26:08.6749763Z   actual: [1;31m{[0m[1;33m:end-time[0m [34m#<[0m[1;34mjava.time.ZonedDateTime[0m[34m@[0m4ce82cd5 2026-12-05T00:26:08.487210173Z[UTC][34m>[0m,
+2026-12-05T00:26:08.6751449Z            [1;33m:log-summary-fn[0m [34m#<[0m[1;34mFn[0m[34m@[0m77fdf69b clojure.core/comp[fn][34m>[0m,
+2026-12-05T00:26:08.6753366Z            [1;33m:start-time[0m [34m#<[0m[1;34mjava.time.ZonedDateTime[0m[34m@[0m56a1904c 2026-12-05T00:26:08.457944337Z[UTC][34m>[0m,
+2026-12-05T00:26:08.6754462Z            [1;33m:total-tables[0m [36m1[0m,
+2026-12-05T00:26:08.6755193Z            [1;33m:updated-tables[0m [36m1[0m[1;31m}[0m
+2026-12-05T00:30:54.7466405Z Placeholder until other changesets
+2026-12-05T00:30:56.6869577Z Placeholder for managing transform permissions on rollback

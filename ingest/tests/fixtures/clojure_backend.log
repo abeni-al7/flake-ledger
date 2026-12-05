@@ -1,0 +1,27 @@
+2026-12-04T22:15:51.7281195Z Placeholder until other changesets
+2026-12-04T22:15:52.1273932Z Placeholder for managing transform permissions on rollback
+2026-12-04T22:17:05.2008620Z 
+2026-12-04T22:17:05.2115131Z [31mFAIL[m in [37mmetabase.driver.impl-test/[34mdriver-multimethods-in-changelog-test[m ([3mimpl_test.clj:111[m)
+2026-12-04T22:17:05.2120047Z metabase.driver.sql.query-processor/set-operation-honeysql-op has `:added` metadata set
+2026-12-04T22:17:05.2429332Z expected: [1;31m([0m[1;34mcontains?[0m m [1;33m:added[0m[1;31m)[0m
+2026-12-04T22:17:05.2432046Z   actual: [1;31m([0m[1;34mnot[0m
+2026-12-04T22:17:05.2432674Z            [1;31m([0m[1;34mcontains?[0m
+2026-12-04T22:17:05.2435802Z             [1;31m{[0m[1;33m:arglists[0m [1;31m([0m[1;31m[[0mdriver op[1;31m][0m[1;31m)[0m,
+2026-12-04T22:17:05.2439369Z              [1;33m:column[0m [36m1[0m,
+2026-12-04T22:17:05.2444739Z              [1;33m:doc[0m [1;35m"The HoneySQL clause keyword to emit for an MBQL `:set-operation` `:op` on this driver. Defaults to the op\n  keyword itself (HoneySQL's `:union`, `:union-all`)."[0m,
+2026-12-04T22:17:05.2448204Z              [1;33m:file[0m [1;35m"metabase/driver/sql/query_processor.clj"[0m,
+2026-12-04T22:17:05.2452300Z              [1;33m:line[0m [36m2588[0m,
+2026-12-04T22:17:05.2454275Z              [1;33m:name[0m set-operation-honeysql-op,
+2026-12-04T22:17:05.2457624Z              [1;33m:ns[0m [34m#<[0m[1;34mclojure.lang.Namespace[0m[34m@[0m112b0678 metabase.driver.sql.query-processor[34m>[0m[1;31m}[0m
+2026-12-04T22:17:05.2460354Z             [1;33m:added[0m[1;31m)[0m[1;31m)[0m
+2026-12-04T22:17:05.2462789Z 
+2026-12-04T22:17:05.2463212Z [31mFAIL[m in [37mmetabase.driver.impl-test/[34mdriver-multimethods-in-changelog-test[m ([3mimpl_test.clj:114[m)
+2026-12-04T22:17:05.2467419Z metabase.driver.sql.query-processor/set-operation-honeysql-op is mentioned in changelog for version 
+2026-12-04T22:17:05.2629968Z expected: [1;31m([0m[1;34mre-find[0m
+2026-12-04T22:17:05.2632738Z            [1;31m([0m[1;34mre-pattern[0m [1;31m([0m[1;34mstr[0m [1;35m"\\Q"[0m [1;31m([0m[1;33m:name[0m m[1;31m)[0m [1;35m"\\E"[0m[1;31m)[0m[1;31m)[0m
+2026-12-04T22:17:05.2637160Z            [1;31m([0m[1;34mget[0m version->section-text [1;31m([0m[1;33m:added[0m m[1;31m)[0m [1;35m""[0m[1;31m)[0m[1;31m)[0m
+2026-12-04T22:17:05.2643955Z   actual: [1;31m([0m[1;34mnot[0m [1;31m([0m[1;34mre-find[0m [1;31m#[0m[1;35m"\Qset-operation-honeysql-op\E"[0m [1;35m""[0m[1;31m)[0m[1;31m)[0m
+2026-12-04T22:17:51.9109864Z Placeholder until other changesets
+2026-12-04T22:17:52.3139810Z Placeholder for managing transform permissions on rollback
+2026-12-04T22:17:57.0138731Z Placeholder until other changesets
+2026-12-04T22:17:57.4128518Z Placeholder for managing transform permissions on rollback

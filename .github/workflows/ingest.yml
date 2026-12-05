@@ -1,0 +1,44 @@
+name: Ingest
+
+# Every hour: read the last 72 hours of completed "Run tests" runs in metabase/metabase,
+# record re-runs and flakes, and parse the logs of new flaky jobs.
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+    inputs:
+      hours:
+        description: Look-back window in hours
+        default: "72"
+
+permissions:
+  contents: read
+  actions: read
+
+# Never run two ingests at once, and never cancel one half way.
+concurrency:
+  group: ingest
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    defaults:
+      run:
+        working-directory: ingest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: ingest/pyproject.toml
+      - run: pip install -e .
+      - name: Ingest
+        env:
+          # The built-in token can read public repositories; its quota is 1,000 calls an hour per repository,
+          # so the run stops well before that.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INGEST_DATABASE_URL: ${{ secrets.INGEST_DATABASE_URL }}
+        run: python -m flake_ledger --hours "${{ inputs.hours || '72' }}" --max-calls 800 --max-logs 40

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-05T18:00:00Z",
+  "title": "Design System: flake-ledger",
+  "extensions": {
+    "colorMeta": {
+      "paper": { "role": "neutral", "displayName": "Scorecard Stock" },
+      "sheet": { "role": "neutral", "displayName": "Sheet" },
+      "ink": { "role": "primary", "displayName": "Printer's Navy" },
+      "bar": { "role": "primary", "displayName": "Top Bar" },
+      "scorecard-red": { "role": "state", "displayName": "Scorecard Red" },
+      "red-wash": { "role": "state", "displayName": "Red Wash" },
+      "select": { "role": "neutral", "displayName": "Row Select" }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "update", "value": "1600ms cubic-bezier(0.16,1,0.3,1)", "purpose": "Today's errors flash red-wash once on load." },
+      { "name": "nav", "value": "160ms cubic-bezier(0.16,1,0.3,1)", "purpose": "Top bar link colour." }
+    ],
+    "breakpoints": [{ "name": "stack", "value": "1180px" }, { "name": "phone", "value": "860px" }]
+  },
+  "components": [
+    {
+      "name": "Line Score Row",
+      "kind": "table-row",
+      "refersTo": "line-score-table",
+      "description": "One flaky test: name and file, seven day cells, then F / Min / Wait after a 2px ink rule.",
+      "html": "<table class=\"ds-ls\"><tr><td class=\"n\"><b>should list default parameters</b><small>sharing/subscriptions.cy.spec.ts</small></td><td>0</td><td>0</td><td class=\"e\">1</td><td>0</td><td>0</td><td>0</td><td class=\"e\">2</td><td class=\"t e\">3</td><td class=\"t2\">18</td><td class=\"t2\">65</td></tr></table>",
+      "css": ".ds-ls { border-collapse:collapse; font:400 14px/1.2 'Barlow Semi Condensed','Arial Narrow',sans-serif; font-variant-numeric:tabular-nums; color:#13233f; background:#fbfcf8; } .ds-ls td { width:34px; text-align:center; padding:8px 0; color:#a7afbd; border-bottom:1px solid #e2e6ec; } .ds-ls td.n { width:auto; text-align:left; padding:8px 16px 8px 14px; color:#13233f; } .ds-ls td.n small { display:block; color:#6b768a; font-size:12.5px; } .ds-ls td.e { color:#b8172a; font-weight:700; } .ds-ls td.t { border-left:2px solid #13233f; width:52px; text-align:right; padding-right:14px; } .ds-ls td.t2 { width:52px; text-align:right; padding-right:14px; color:#13233f; font-weight:700; }"
+    },
+    {
+      "name": "Filter Tabs",
+      "kind": "tabs",
+      "refersTo": "filter-tab-selected",
+      "description": "Framework filter with counts; the selected tab is filled ink.",
+      "html": "<nav class=\"ds-tabs\"><a aria-current=\"true\">All 12</a><a>Cypress 5</a><a>Clojure 6</a></nav>",
+      "css": ".ds-tabs { display:flex; gap:4px; font:700 14px 'Barlow Semi Condensed',sans-serif; } .ds-tabs a { padding:4px 10px; border:1px solid #cdd3dc; border-radius:3px; background:#fbfcf8; color:#3c4a63; } .ds-tabs a[aria-current] { background:#13233f; border-color:#13233f; color:#fbfcf8; }"
+    }
+  ]
+}

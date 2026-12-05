@@ -1,0 +1,18 @@
+2026-12-05T14:57:18.7728423Z [pool-4-thread-3] FATAL metabase.util.log.capture-test - fatal {mb-test=metabase.util.log.capture-test/logp-levels-test}
+2026-12-05T14:58:00.0633704Z 
+2026-12-05T14:58:00.0662754Z [31mERROR[m in [37mmetabase.util.queue-test/[34mbounded-transfer-queue-test[m ([3mjvm.clj:287[m)
+2026-12-05T14:58:00.0667419Z Uncaught exception, not in assertion.
+2026-12-05T14:58:00.0669047Z 
+2026-12-05T14:58:00.1513275Z [31mjava.util.concurrent.TimeoutException[m: [3mTimed out after 5.0 s[m
+2026-12-05T14:58:00.1525858Z                [37mmetabase.util.jvm/[34mderef-with-timeout[m  [3m           jvm.clj:  287[m
+2026-12-05T14:58:00.1536068Z                   [37mmetabase.util.jvm/[34mdo-with-timeout[m  [3m           jvm.clj:  294[m
+2026-12-05T14:58:00.1547858Z            [37mmetabase.util.queue-test/[34msimulate-queue![m  [3m    queue_test.clj:   39[m
+2026-12-05T14:58:00.1551492Z            [37mmetabase.util.queue-test/[34msimulate-queue![m  [3m    queue_test.clj:   14[m
+2026-12-05T14:58:00.1554155Z                                                 [m...[m  [3m                        [m
+2026-12-05T14:58:00.1556587Z                         [37mmetabase.util.queue-test/[34mfn[m  [3m    queue_test.clj:   63[m
+2026-12-05T14:58:00.1559198Z                            [37mclojure.test/test-var/[34mfn[m  [3m          test.clj:  717[m
+2026-12-05T14:58:00.1572729Z                               [37mclojure.test/[34mtest-var[m  [3m          test.clj:  717[m
+2026-12-05T14:58:00.1596073Z                               [37mmb.hawk.core/[34mrun-test[m  [3m          core.clj:  164[m
+2026-12-05T14:58:00.1617523Z           [37mmetabase.test/test-var-with-context/fn/[34mfn[m  [3m          test.clj:  354[m
+2026-12-05T14:58:00.1635147Z         [37mmetabase.util.log/[34mwith-exception-context-fn[m  [3m           log.clj:  383[m
+2026-12-05T14:58:00.1638182Z              [37mmetabase.test/test-var-with-context/[34mfn[m  [3m          test.clj:  353[m
