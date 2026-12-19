@@ -21,10 +21,12 @@ class GitHub:
     token: str
     max_calls: int = 1500          # hard cap per ingest run
     reserve: int = 200             # leave this much of the hourly quota for everyone else using the token
+    max_seconds: float | None = None  # stop cleanly before the CI job's own timeout kills the ingest
     calls: int = 0
     remaining: int | None = None
     seconds: float = 0.0           # time spent waiting for GitHub, retries included
     _client: httpx.Client = field(init=False, repr=False)
+    _started: float = field(init=False, repr=False, default_factory=time.monotonic)
 
     def __post_init__(self) -> None:
         self._client = httpx.Client(
@@ -52,6 +54,8 @@ class GitHub:
     def _send(self, path: str, params: dict[str, Any] | None = None) -> httpx.Response:
         if self.calls >= self.max_calls:
             raise BudgetExceeded(f"call budget of {self.max_calls} used")
+        if self.max_seconds is not None and time.monotonic() - self._started >= self.max_seconds:
+            raise BudgetExceeded(f"time budget of {self.max_seconds / 60:.0f} minutes used")
         if self.remaining is not None and self.remaining <= self.reserve:
             raise BudgetExceeded(f"only {self.remaining} API calls left this hour")
         delay = 2.0

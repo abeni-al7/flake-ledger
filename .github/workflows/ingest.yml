@@ -38,7 +38,8 @@ jobs:
       - name: Ingest
         env:
           # The built-in token can read public repositories; its quota is 1,000 calls an hour per repository,
-          # so the run stops well before that.
+          # so the run stops well before that. GitHub can need several seconds per call, so there is a time
+          # budget too: the run ends cleanly before the 50-minute timeout and the next one continues.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           INGEST_DATABASE_URL: ${{ secrets.INGEST_DATABASE_URL }}
-        run: python -m flake_ledger --hours "${{ inputs.hours || '72' }}" --max-calls 800 --max-logs 40
+        run: python -m flake_ledger --hours "${{ inputs.hours || '72' }}" --max-calls 800 --max-minutes 40 --max-logs 120

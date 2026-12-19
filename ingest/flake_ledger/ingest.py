@@ -194,6 +194,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--workflow", default="run-tests.yml", help="workflow file name or id")
     p.add_argument("--hours", type=float, default=72, help="look-back window for completed runs")
     p.add_argument("--max-calls", type=int, default=1500)
+    p.add_argument("--max-minutes", type=float, help="stop cleanly after this time; the next ingest continues")
     p.add_argument("--max-logs", type=int, default=60)
     p.add_argument("--reparse", action="store_true", help="parse stored flaky-job logs again (after a parser change)")
     a = p.parse_args(argv)
@@ -205,7 +206,7 @@ def main(argv: list[str] | None = None) -> int:
     if not token or not dsn:
         print("GITHUB_TOKEN and INGEST_DATABASE_URL must be set", file=sys.stderr)
         return 2
-    gh = GitHub(token, max_calls=a.max_calls)
+    gh = GitHub(token, max_calls=a.max_calls, max_seconds=a.max_minutes * 60 if a.max_minutes else None)
     since = datetime.now(timezone.utc) - timedelta(hours=a.hours)
     try:
         with psycopg.connect(dsn) as conn:
