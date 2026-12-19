@@ -11,6 +11,7 @@ import argparse
 import logging
 import os
 import sys
+import time
 from datetime import datetime, timedelta, timezone
 
 import httpx
@@ -25,6 +26,17 @@ log = logging.getLogger("flake_ledger")
 
 def ts(v: str | None) -> datetime | None:
     return datetime.fromisoformat(v.replace("Z", "+00:00")) if v else None
+
+
+def db_round_trip_ms(conn: psycopg.Connection) -> float:
+    """Median time of a trivial query: the price of every separate statement."""
+    times = []
+    for _ in range(5):
+        start = time.monotonic()
+        conn.execute("SELECT 1")
+        times.append(time.monotonic() - start)
+    conn.commit()
+    return sorted(times)[2] * 1000
 
 
 def upsert_run(cur: psycopg.Cursor, repo: str, r: dict) -> tuple[bool, bool]:
@@ -68,6 +80,8 @@ def ingest(gh: GitHub, conn: psycopg.Connection, repo: str, workflow: str, since
         log_id = cur.fetchone()[0]
     conn.commit()
     note = workflow
+    start = last_report = time.monotonic()
+    log.info("database round trip: %.0f ms", db_round_trip_ms(conn))
     try:
         runs = gh.paginate(
             f"/repos/{repo}/actions/workflows/{workflow}/runs",
@@ -102,6 +116,10 @@ def ingest(gh: GitHub, conn: psycopg.Connection, repo: str, workflow: str, since
                         stats["flakes_new"] += cur.rowcount
                     cur.execute("UPDATE runs SET jobs_fetched = true WHERE id = %s", (r["id"],))
             conn.commit()
+            if time.monotonic() - last_report >= 60:
+                last_report = time.monotonic()
+                log.info("%s runs after %.0fs, %.0fs of it waiting for GitHub (%s calls)",
+                         stats["runs_seen"], last_report - start, gh.seconds, gh.calls)
         stats["logs"] = parse_pending_logs(gh, conn, repo, max_logs)
     except BudgetExceeded as e:
         note = f"{workflow}; stopped early: {e}"

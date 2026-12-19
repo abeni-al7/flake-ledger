@@ -23,6 +23,7 @@ class GitHub:
     reserve: int = 200             # leave this much of the hourly quota for everyone else using the token
     calls: int = 0
     remaining: int | None = None
+    seconds: float = 0.0           # time spent waiting for GitHub, retries included
     _client: httpx.Client = field(init=False, repr=False)
 
     def __post_init__(self) -> None:
@@ -42,6 +43,13 @@ class GitHub:
         self._client.close()
 
     def _request(self, path: str, params: dict[str, Any] | None = None) -> httpx.Response:
+        start = time.monotonic()
+        try:
+            return self._send(path, params)
+        finally:
+            self.seconds += time.monotonic() - start
+
+    def _send(self, path: str, params: dict[str, Any] | None = None) -> httpx.Response:
         if self.calls >= self.max_calls:
             raise BudgetExceeded(f"call budget of {self.max_calls} used")
         if self.remaining is not None and self.remaining <= self.reserve:
