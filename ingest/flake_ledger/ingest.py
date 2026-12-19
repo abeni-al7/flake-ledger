@@ -13,6 +13,7 @@ import os
 import sys
 import time
 from datetime import datetime, timedelta, timezone
+from itertools import islice
 
 import httpx
 import psycopg
@@ -39,38 +40,66 @@ def db_round_trip_ms(conn: psycopg.Connection) -> float:
     return sorted(times)[2] * 1000
 
 
-def upsert_run(cur: psycopg.Cursor, repo: str, r: dict) -> tuple[bool, bool]:
-    """Returns (is_new, needs_jobs)."""
-    prev = cur.execute("SELECT attempts, jobs_fetched FROM runs WHERE id = %s", (r["id"],)).fetchone()
-    pr = (r.get("pull_requests") or [{}])[0].get("number")
-    cur.execute(
+def upsert_runs(cur: psycopg.Cursor, repo: str, page: list[dict]) -> tuple[int, list[dict]]:
+    """Stores one page of runs. Returns (number of new runs, runs whose jobs must be fetched)."""
+    known = {
+        run_id: (attempts, jobs_fetched)
+        for run_id, attempts, jobs_fetched in cur.execute(
+            "SELECT id, attempts, jobs_fetched FROM runs WHERE id = ANY(%s)", ([r["id"] for r in page],)
+        )
+    }
+    cur.executemany(
         """INSERT INTO runs (id, repo, workflow_id, workflow_name, run_number, head_sha, head_branch, event,
                              pr_number, attempts, conclusion, created_at, updated_at, html_url)
            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
            ON CONFLICT (id) DO UPDATE SET attempts = EXCLUDED.attempts, conclusion = EXCLUDED.conclusion,
              updated_at = EXCLUDED.updated_at,
              jobs_fetched = runs.jobs_fetched AND runs.attempts = EXCLUDED.attempts""",
-        (r["id"], repo, r["workflow_id"], r["name"], r["run_number"], r["head_sha"], r.get("head_branch"),
-         r["event"], pr, r["run_attempt"], r.get("conclusion"), ts(r["created_at"]), ts(r["updated_at"]), r["html_url"]),
+        [
+            (r["id"], repo, r["workflow_id"], r["name"], r["run_number"], r["head_sha"], r.get("head_branch"),
+             r["event"], (r.get("pull_requests") or [{}])[0].get("number"), r["run_attempt"], r.get("conclusion"),
+             ts(r["created_at"]), ts(r["updated_at"]), r["html_url"])
+            for r in page
+        ],
     )
-    is_new = prev is None
-    already = prev is not None and prev[1] and prev[0] == r["run_attempt"]
-    return is_new, r["run_attempt"] > 1 and not already
+    needs_jobs = [r for r in page if r["run_attempt"] > 1 and known.get(r["id"]) != (r["run_attempt"], True)]
+    return sum(r["id"] not in known for r in page), needs_jobs
 
 
-def store_jobs(cur: psycopg.Cursor, run_id: int, raw: list[dict]) -> list[Job]:
-    jobs = []
-    for j in raw:
-        job = Job(j["id"], j["run_attempt"], j["name"], j.get("conclusion"), ts(j.get("started_at")), ts(j.get("completed_at")))
-        jobs.append(job)
-        cur.execute(
-            """INSERT INTO jobs (id, run_id, attempt, name, conclusion, started_at, completed_at, duration_s, html_url)
-               VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)
-               ON CONFLICT (id) DO UPDATE SET conclusion = EXCLUDED.conclusion, completed_at = EXCLUDED.completed_at,
-                 duration_s = EXCLUDED.duration_s""",
-            (job.id, run_id, job.attempt, job.name, job.conclusion, job.started_at, job.completed_at, job.duration_s, j["html_url"]),
+def store_jobs(cur: psycopg.Cursor, run: dict, raw: list[dict]) -> int:
+    """Stores all jobs of one run and its flakes. Returns the number of new flakes."""
+    jobs = [
+        Job(j["id"], j["run_attempt"], j["name"], j.get("conclusion"), ts(j.get("started_at")), ts(j.get("completed_at")))
+        for j in raw
+    ]
+    # executemany sends the rows together. One execute per job costs a network round trip each, and a
+    # re-run of "Run tests" has hundreds of jobs.
+    cur.executemany(
+        """INSERT INTO jobs (id, run_id, attempt, name, conclusion, started_at, completed_at, duration_s, html_url)
+           VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)
+           ON CONFLICT (id) DO UPDATE SET conclusion = EXCLUDED.conclusion, completed_at = EXCLUDED.completed_at,
+             duration_s = EXCLUDED.duration_s""",
+        [
+            (job.id, run["id"], job.attempt, job.name, job.conclusion, job.started_at, job.completed_at, job.duration_s,
+             j["html_url"])
+            for job, j in zip(jobs, raw)
+        ],
+    )
+    flakes = find_flakes(jobs)
+    new = 0
+    if flakes:
+        cur.executemany(
+            """INSERT INTO flakes (failed_job_id, passed_job_id, run_id, job_name, rollup, wasted_s, delay_s, failed_at)
+               VALUES (%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT (failed_job_id) DO NOTHING""",
+            [
+                (f.failed.id, f.passed.id, run["id"], f.failed.name, f.rollup, f.wasted_s, f.delay_s,
+                 f.failed.completed_at or ts(run["created_at"]))
+                for f in flakes
+            ],
         )
-    return jobs
+        new = cur.rowcount
+    cur.execute("UPDATE runs SET jobs_fetched = true WHERE id = %s", (run["id"],))
+    return new
 
 
 def ingest(gh: GitHub, conn: psycopg.Connection, repo: str, workflow: str, since: datetime, max_logs: int) -> dict:
@@ -80,7 +109,7 @@ def ingest(gh: GitHub, conn: psycopg.Connection, repo: str, workflow: str, since
         log_id = cur.fetchone()[0]
     conn.commit()
     note = workflow
-    start = last_report = time.monotonic()
+    start = time.monotonic()
     log.info("database round trip: %.0f ms", db_round_trip_ms(conn))
     try:
         runs = gh.paginate(
@@ -88,39 +117,30 @@ def ingest(gh: GitHub, conn: psycopg.Connection, repo: str, workflow: str, since
             "workflow_runs",
             {"status": "completed", "created": f">={since.strftime('%Y-%m-%dT%H:%M:%SZ')}"},
         )
-        for r in runs:
-            stats["runs_seen"] += 1
+        while page := list(islice(runs, 100)):
+            stats["runs_seen"] += len(page)
             with conn.cursor() as cur:
-                is_new, needs_jobs = upsert_run(cur, repo, r)
-                stats["runs_new"] += is_new
-                if needs_jobs:
-                    try:
-                        raw = [
-                            j
-                            for n in range(1, r["run_attempt"] + 1)
-                            for j in gh.paginate(f"/repos/{repo}/actions/runs/{r['id']}/attempts/{n}/jobs", "jobs", per_page=50)
-                        ]
-                    except httpx.HTTPError as e:  # leave jobs_fetched false: the next ingest tries this run again
-                        log.warning("run %s: jobs not fetched (%s)", r["id"], e)
-                        stats["skipped"] += 1
-                        conn.commit()
-                        continue
-                    jobs = store_jobs(cur, r["id"], raw)
-                    for f in find_flakes(jobs):
-                        cur.execute(
-                            """INSERT INTO flakes (failed_job_id, passed_job_id, run_id, job_name, rollup, wasted_s, delay_s, failed_at)
-                               VALUES (%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT (failed_job_id) DO NOTHING""",
-                            (f.failed.id, f.passed.id, r["id"], f.failed.name, f.rollup, f.wasted_s, f.delay_s,
-                             f.failed.completed_at or ts(r["created_at"])),
-                        )
-                        stats["flakes_new"] += cur.rowcount
-                    cur.execute("UPDATE runs SET jobs_fetched = true WHERE id = %s", (r["id"],))
+                new, needs_jobs = upsert_runs(cur, repo, page)
             conn.commit()
-            if time.monotonic() - last_report >= 60:
-                last_report = time.monotonic()
-                log.info("%s runs after %.0fs, %.0fs of it waiting for GitHub (%s calls)",
-                         stats["runs_seen"], last_report - start, gh.seconds, gh.calls)
-        stats["logs"] = parse_pending_logs(gh, conn, repo, max_logs)
+            stats["runs_new"] += new
+            for r in needs_jobs:
+                try:
+                    raw = [
+                        j
+                        for n in range(1, r["run_attempt"] + 1)
+                        for j in gh.paginate(f"/repos/{repo}/actions/runs/{r['id']}/attempts/{n}/jobs", "jobs", per_page=50)
+                    ]
+                except httpx.HTTPError as e:  # leave jobs_fetched false: the next ingest tries this run again
+                    log.warning("run %s: jobs not fetched (%s)", r["id"], e)
+                    stats["skipped"] += 1
+                    continue
+                with conn.cursor() as cur:
+                    stats["flakes_new"] += store_jobs(cur, r, raw)
+                conn.commit()
+            # Read logs after every page, newest flakes first, so a run that is stopped later has already named tests.
+            stats["logs"] += parse_pending_logs(gh, conn, repo, max_logs - stats["logs"])
+            log.info("%s runs, %s logs after %.0fs, %.0fs of it waiting for GitHub (%s calls)", stats["runs_seen"],
+                     stats["logs"], time.monotonic() - start, gh.seconds, gh.calls)
     except BudgetExceeded as e:
         note = f"{workflow}; stopped early: {e}"
         log.warning(note)
