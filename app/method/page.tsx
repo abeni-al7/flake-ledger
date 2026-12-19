@@ -64,8 +64,9 @@ export default async function Method() {
 
       <h2>Ingest</h2>
       <p>
-        A scheduled GitHub Actions workflow in the flake-ledger repository runs every hour. It looks back 72 hours, stores
-        every completed run, and fetches jobs only for runs that were re-run, so most runs cost one shared list call.
+        A GitHub Actions workflow in the flake-ledger repository is scheduled hourly, but GitHub usually starts it
+        several hours apart. It looks back 72 hours, stores every completed run, and fetches jobs only for runs that were
+        re-run, so most runs cost one shared list call.
         It stops before the API quota runs low. Last runs:
       </p>
       <div className="box-wrap" style={{ borderTop: "1px solid var(--rule)" }}>

@@ -138,7 +138,7 @@ export default async function Ledger({ searchParams }: { searchParams: Promise<{
           {shown.length === 0 ? (
             <p className="empty">
               {tests.length === 0
-                ? "No flaky test found in this window yet. The ingest runs every hour."
+                ? "No flaky test found in this window yet. The ingest is scheduled hourly, but GitHub usually starts it several hours apart."
                 : "No flaky test for this framework in the last 7 days."}
             </p>
           ) : (
